@@ -36,6 +36,8 @@ class DetallePedido:
     def __post_init__(self):
         if self.cantidad <= 0:
             raise DatosInvalidosException("La cantidad de cada producto debe ser mayor a 0.")
+        if self.precio_unitario is None or Decimal(self.precio_unitario) <= 0:
+            raise DatosInvalidosException("El precio unitario del plato debe ser mayor a 0.")
         self.subtotal = Decimal(self.precio_unitario) * self.cantidad
 
 

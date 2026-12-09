@@ -15,9 +15,15 @@ from src.modules.restaurant.infrastructure.repository_impl import (
     ProductoRepositorySqlAlchemy,
     RestauranteRepositorySqlAlchemy,
 )
-from src.modules.restaurant.presentation.schemas import ProductoResponse, RestauranteResponse
+from src.modules.restaurant.presentation.schemas import ErrorResponse, ProductoResponse, RestauranteResponse
 
-router = APIRouter()
+# Errores documentados en Swagger para todos los endpoints del catálogo
+ERRORES_CATALOGO = {
+    400: {"model": ErrorResponse, "description": "Datos inválidos (ej. precio no positivo)"},
+    404: {"model": ErrorResponse, "description": "Restaurante o plato inexistente"},
+}
+
+router = APIRouter(responses=ERRORES_CATALOGO)
 
 
 def get_restaurant_service(db: Session = Depends(get_db)) -> RestaurantService:

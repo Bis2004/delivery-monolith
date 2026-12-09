@@ -22,7 +22,7 @@ from src.modules.order.infrastructure.external_adapters import (
     UsuarioAuthAdapter,
 )
 from src.modules.order.infrastructure.repository_impl import PedidoRepositorySqlAlchemy
-from src.modules.order.presentation.schemas import PedidoResponse
+from src.modules.order.presentation.schemas import ErrorResponse, PedidoResponse
 
 router = APIRouter()
 
@@ -53,7 +53,17 @@ def order_health():
     return {"module": "order", "status": "ok"}
 
 
-@router.post("/", response_model=PedidoResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/",
+    response_model=PedidoResponse,
+    status_code=status.HTTP_201_CREATED,
+    summary="Crear pedido y calcular su total",
+    responses={
+        400: {"model": ErrorResponse, "description": "Pedido vacío, cantidades <= 0 o referencias inválidas"},
+        404: {"model": ErrorResponse, "description": "Recurso inexistente"},
+        409: {"model": ErrorResponse, "description": "Restaurante cerrado o plato no disponible"},
+    },
+)
 def crear_pedido(data: PedidoCrearDTO, service: OrderService = Depends(get_order_service)):
     try:
         return service.crear_pedido(data)

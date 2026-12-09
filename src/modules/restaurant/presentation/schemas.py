@@ -25,3 +25,8 @@ class ProductoResponse(BaseModel):
     disponible: bool
     categoria: str
     restaurant_id: int
+
+
+class ErrorResponse(BaseModel):
+    """Error claro devuelto por el catálogo (400 datos inválidos / 404 no encontrado)."""
+    detail: str

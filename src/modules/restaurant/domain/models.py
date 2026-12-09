@@ -23,6 +23,8 @@ class Restaurante:
     def __post_init__(self):
         if not self.nombre or not self.nombre.strip():
             raise DatosInvalidosException("El nombre del restaurante es obligatorio.")
+        if not self.direccion or not self.direccion.strip():
+            raise DatosInvalidosException("La dirección del restaurante es obligatoria.")
         if self.estado not in ESTADOS_RESTAURANTE:
             raise DatosInvalidosException(f"Estado inválido: {self.estado}. Use {ESTADOS_RESTAURANTE}.")
 
@@ -48,8 +50,9 @@ class Producto:
     producto_id: Optional[int] = None
 
     def __post_init__(self):
-        if self.precio is None or Decimal(self.precio) < 0:
-            raise DatosInvalidosException("El precio del producto no puede ser negativo.")
+        # Regla de precio: todo plato del menú debe tener un precio positivo
+        if self.precio is None or Decimal(self.precio) <= 0:
+            raise DatosInvalidosException("El precio del plato debe ser mayor a 0.")
         if not self.categoria or not self.categoria.strip():
             raise DatosInvalidosException("La categoría del producto es obligatoria.")
 

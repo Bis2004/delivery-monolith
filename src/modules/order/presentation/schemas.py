@@ -27,3 +27,8 @@ class PedidoResponse(BaseModel):
     restaurant_id: int
     repartidor_id: Optional[int] = None
     detalles: List[DetallePedidoResponse]
+
+
+class ErrorResponse(BaseModel):
+    """Error claro al crear un pedido (400 datos inválidos / 404 no encontrado / 409 no disponible)."""
+    detail: str

@@ -5,7 +5,7 @@
 Modelos ORM de las tablas pedido y detalle_pedido.
 '''
 
-from sqlalchemy import Column, Integer, String, Boolean, Numeric, DateTime, Text, ForeignKey, func
+from sqlalchemy import Column, Integer, String, Boolean, Numeric, DateTime, Text, ForeignKey, CheckConstraint, func
 from sqlalchemy.orm import relationship
 from src.core.database import Base
 
@@ -22,7 +22,9 @@ class PedidoModel(Base):
     permite_cancelacion = Column(Boolean, default=True)
 
     usuario_id = Column(Integer, ForeignKey("usuario.usuario_id"), nullable=False)
-    restaurant_id = Column(Integer, ForeignKey("restaurante.restaurant_id"), nullable=False)
+    # Referencia por id al módulo restaurant: se valida con CatalogoRestaurantAdapter,
+    # sin acoplar el ORM de order a las tablas internas de otro módulo.
+    restaurant_id = Column(Integer, nullable=False)
     repartidor_id = Column(
         Integer,
         ForeignKey("repartidor.repartidor_id", ondelete="SET NULL"),
@@ -45,6 +47,7 @@ class PedidoModel(Base):
 
 class DetallePedidoModel(Base):
     __tablename__ = "detalle_pedido"
+    __table_args__ = (CheckConstraint("cantidad > 0", name="ck_detalle_cantidad_positiva"),)
 
     detalle_pedido_id = Column(Integer, primary_key=True, index=True)
     cantidad = Column(Integer, nullable=False)
@@ -56,11 +59,8 @@ class DetallePedidoModel(Base):
         ForeignKey("pedido.pedido_id", ondelete="CASCADE"),
         nullable=False
     )
-    producto_id = Column(
-        Integer,
-        ForeignKey("producto.producto_id"),
-        nullable=False
-    )
+    # Plato del módulo restaurant referenciado solo por id (consultado vía adaptador)
+    producto_id = Column(Integer, nullable=False)
 
     # Relaciones ORM
     pedido = relationship("PedidoModel", back_populates="detalles")
